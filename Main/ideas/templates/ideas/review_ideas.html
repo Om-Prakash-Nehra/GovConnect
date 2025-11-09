@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="review-ideas-page">
+    <div class="page-header">
+        <h1>Review Ideas</h1>
+        <p class="page-subtitle">Review and manage all submitted ideas from entrepreneurs</p>
+        <span class="role-badge">Government Official</span>
+    </div>
+
+    <div class="filter-tabs">
+        <a href="?filter=all" class="filter-tab {% if current_filter == 'all' %}active{% endif %}">
+            All Ideas ({{ total_ideas }})
+        </a>
+        <a href="?filter=pending" class="filter-tab {% if current_filter == 'pending' %}active{% endif %}">
+            Pending ({{ pending_ideas }})
+        </a>
+        <a href="?filter=under_review" class="filter-tab {% if current_filter == 'under_review' %}active{% endif %}">
+            Under Review ({{ under_review_ideas }})
+        </a>
+        <a href="?filter=approved" class="filter-tab {% if current_filter == 'approved' %}active{% endif %}">
+            Approved ({{ approved_ideas }})
+        </a>
+        <a href="?filter=rejected" class="filter-tab {% if current_filter == 'rejected' %}active{% endif %}">
+            Rejected ({{ rejected_ideas }})
+        </a>
+    </div>
+
+    <div class="ideas-container">
+        <div class="section-header">
+            <h2>
+                {% if current_filter == 'pending' %}
+                    Pending Ideas - Need Your Review
+                {% elif current_filter == 'under_review' %}
+                    Ideas Under Review
+                {% elif current_filter == 'approved' %}
+                    Approved Ideas
+                {% elif current_filter == 'rejected' %}
+                    Rejected Ideas
+                {% else %}
+                    All Submitted Ideas
+                {% endif %}
+            </h2>
+            <span class="section-badge">{{ ideas_to_display|length }} ideas</span>
+        </div>
+
+        {% if ideas_to_display %}
+        <div class="ideas-list">
+            {% for idea in ideas_to_display %}
+            <div class="idea-card">
+                <div class="card-header">
+                    <div class="idea-title-section">
+                        <h3 class="idea-title">{{ idea.title }}</h3>
+                        <span class="status-badge {{ idea.status }}">{{ idea.get_status_display }}</span>
+                    </div>
+                    <div class="idea-meta">
+                        <span class="meta-item">
+                            <span class="meta-icon">👤</span>
+                            {{ idea.author.get_full_name|default:idea.author.username }}
+                        </span>
+                        <span class="meta-item">
+                            <span class="meta-icon">📅</span>
+                            {{ idea.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="idea-content">
+                    <p class="idea-description">{{ idea.description|truncatewords:30 }}</p>
+                    
+                    {% if idea.document %}
+                    <div class="document-section">
+                        <span class="doc-icon">📎</span>
+                        <a href="{{ idea.document.url }}" target="_blank" class="doc-link">View Attached Document</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="review-actions">
+                    <a href="{% url 'idea_detail' idea.pk %}" class="btn-action view-btn">
+                        👁️ View Details
+                    </a>
+                    
+                    {% if idea.status == 'pending' %}
+                    <form method="post" action="{% url 'update_idea_status' idea.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="under_review">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button type="submit" class="btn-action review-btn">
+                            🔍 Start Review
+                        </button>
+                    </form>
+                    {% elif idea.status == 'under_review' %}
+                    <form method="post" action="{% url 'update_idea_status' idea.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="approved">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button type="submit" class="btn-action approve-btn">
+                            ✅ Approve Idea
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'update_idea_status' idea.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="rejected">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button type="submit" class="btn-action reject-btn" onclick="return confirm('Are you sure you want to reject this idea?')">
+                            ❌ Reject Idea
+                        </button>
+                    </form>
+                    {% elif idea.status == 'approved' %}
+                    <form method="post" action="{% url 'update_idea_status' idea.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="under_review">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button type="submit" class="btn-action review-btn">
+                            ↩️ Re-open Review
+                        </button>
+                    </form>
+                    {% elif idea.status == 'rejected' %}
+                    <form method="post" action="{% url 'update_idea_status' idea.pk %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="under_review">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button type="submit" class="btn-action review-btn">
+                            ↩️ Re-open Review
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                {% if current_filter == 'pending' %}⏳
+                {% elif current_filter == 'under_review' %}🔍
+                {% elif current_filter == 'approved' %}✅
+                {% elif current_filter == 'rejected' %}❌
+                {% else %}📋{% endif %}
+            </div>
+            <h3>
+                {% if current_filter == 'pending' %}No Pending Ideas
+                {% elif current_filter == 'under_review' %}No Ideas Under Review
+                {% elif current_filter == 'approved' %}No Approved Ideas
+                {% elif current_filter == 'rejected' %}No Rejected Ideas
+                {% else %}No Ideas Submitted Yet{% endif %}
+            </h3>
+            <p>
+                {% if current_filter == 'pending' %}
+                No ideas are currently pending review. Check back later for new submissions from entrepreneurs.
+                {% elif current_filter == 'under_review' %}
+                No ideas are currently under review. Start by reviewing pending ideas.
+                {% else %}
+                No ideas found for the selected filter.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .review-ideas-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .page-header h1 {
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: #6b7280;
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+
+    .role-badge {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 0.5rem 1.5rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid #bfdbfe;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-align: center;
+        border-left: 4px solid #1e3a8a;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        padding: 0.75rem 1.5rem;
+        background: #f8fafc;
+        color: #64748b;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+
+    .filter-tab:hover {
+        background: #e2e8f0;
+        text-decoration: none;
+        color: #374151;
+    }
+
+    .filter-tab.active {
+        background: #1e3a8a;
+        color: white;
+        border-color: #1e3a8a;
+    }
+
+    .ideas-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .section-header h2 {
+        color: #1e3a8a;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .section-badge {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 0.5rem 1rem;
+        border-radius: 15px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .ideas-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .idea-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid #f1f5f9;
+        border-left: 4px solid #1e3a8a;
+    }
+
+    .card-header {
+        margin-bottom: 1rem;
+    }
+
+    .idea-title-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .idea-title {
+        margin: 0;
+        color: #1e293b;
+        font-size: 1.1rem;
+        font-weight: 600;
+        line-height: 1.4;
+        flex: 1;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        border: 1px solid;
+    }
+
+    .status-badge.pending {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fcd34d;
+    }
+
+    .status-badge.approved {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #34d399;
+    }
+
+    .status-badge.rejected {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #f87171;
+    }
+
+    .status-badge.under_review {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #60a5fa;
+    }
+
+    .idea-meta {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #64748b;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .idea-content {
+        margin-bottom: 1.5rem;
+    }
+
+    .idea-description {
+        color: #475569;
+        line-height: 1.5;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .document-section {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .doc-link {
+        color: #1e3a8a;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .doc-link:hover {
+        text-decoration: underline;
+    }
+
+    .review-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .action-form {
+        display: inline;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        background: #f8fafc;
+        color: #475569;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .view-btn:hover {
+        background: #1e3a8a;
+        color: white;
+        border-color: #1e3a8a;
+    }
+
+    .review-btn:hover {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .approve-btn:hover {
+        background: #10b981;
+        color: white;
+        border-color: #10b981;
+    }
+
+    .reject-btn:hover {
+        background: #ef4444;
+        color: white;
+        border-color: #ef4444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+
+    .empty-state h3 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .idea-title-section {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .review-actions {
+            flex-direction: column;
+        }
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

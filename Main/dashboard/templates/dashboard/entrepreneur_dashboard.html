@@ -1,0 +1,371 @@
+{% extends "base.html" %}  <!-- FIX: Changed from accounts/base.html to base.html -->
+{% load static %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Entrepreneur Dashboard</h1>
+        <p class="welcome-message">Welcome back, {{ user.get_full_name|default:user.username }}! 👋</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_ideas }}</div>
+            <div class="stat-label">Total Ideas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ pending_count }}</div>
+            <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ approved_count }}</div>
+            <div class="stat-label">Approved</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ rejected_count }}</div>
+            <div class="stat-label">Rejected</div>
+        </div>
+    </div>
+
+    <div class="action-grid">
+        <a href="{% url 'submit_idea' %}" class="action-card primary">
+            <div class="action-icon">🚀</div>
+            <h3>Submit New Idea</h3>
+            <p>Share your innovative ideas with government departments</p>
+            <div class="action-hint">Get started →</div>
+        </a>
+
+        <a href="{% url 'my_ideas' %}" class="action-card">
+            <div class="action-icon">📊</div>
+            <h3>My Ideas</h3>
+            <p>View and manage your submitted proposals</p>
+            <div class="action-hint">Track progress →</div>
+        </a>
+
+        <a href="{% url 'profile' %}" class="action-card">
+            <div class="action-icon">⭐</div>
+            <h3>Profile</h3>
+            <p>Update your account information</p>
+            <div class="action-hint">Edit settings →</div>
+        </a>
+    </div>
+
+    {% if recent_ideas %}
+    <div class="recent-ideas">
+        <div class="section-header">
+            <h2>Recent Ideas</h2>
+            <a href="{% url 'my_ideas' %}" class="view-all">View All</a>
+        </div>
+        <div class="ideas-list">
+            {% for idea in recent_ideas %}
+            <div class="idea-item">
+                <div class="idea-header">
+                    <h4>{{ idea.title }}</h4>
+                    <span class="status-badge {{ idea.status }}">{{ idea.get_status_display }}</span>
+                </div>
+                <p class="idea-description">{{ idea.description|truncatewords:20 }}</p>
+                <div class="idea-meta">
+                    <span class="date">📅 {{ idea.created_at|date:"M d, Y" }}</span>
+                    <a href="{% url 'idea_detail' idea.pk %}" class="view-link">View Details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Your CSS stays the same - it's fine */
+    .dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .dashboard-header h1 {
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    .welcome-message {
+        color: #6b7280;
+        font-size: 1.2rem;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-align: center;
+        border-left: 4px solid #1e3a8a;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .action-card {
+        background: white;
+        padding: 2.5rem 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        border-color: #1e3a8a;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .action-card.primary {
+        border-color: #1e3a8a;
+        background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+    }
+
+    .action-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
+        display: block;
+    }
+
+    .action-card h3 {
+        color: #1e3a8a;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .action-card p {
+        color: #6b7280;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .action-hint {
+        color: #1e3a8a;
+        font-weight: 500;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    .recent-ideas {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .recent-ideas h2 {
+        color: #1e3a8a;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .view-all {
+        color: #1e3a8a;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        transition: background 0.3s;
+    }
+
+    .view-all:hover {
+        background: #f8fafc;
+        text-decoration: none;
+    }
+
+    .ideas-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .idea-item {
+        padding: 1.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .idea-item:hover {
+        border-color: #1e3a8a;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
+    }
+
+    .idea-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .idea-header h4 {
+        color: #374151;
+        margin: 0;
+        flex: 1;
+        font-size: 1.1rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        border: 1px solid;
+    }
+
+    .status-badge.pending {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fcd34d;
+    }
+
+    .status-badge.approved {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #34d399;
+    }
+
+    .status-badge.rejected {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #f87171;
+    }
+
+    .status-badge.under_review {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #60a5fa;
+    }
+
+    .idea-description {
+        color: #6b7280;
+        margin-bottom: 1.25rem;
+        line-height: 1.6;
+    }
+
+    .idea-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+    }
+
+    .date {
+        color: #9ca3af;
+        font-weight: 500;
+    }
+
+    .view-link {
+        color: #1e3a8a;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .view-link:hover {
+        color: #2563eb;
+        text-decoration: none;
+        transform: translateX(2px);
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .idea-header {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .idea-meta {
+            flex-direction: column;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

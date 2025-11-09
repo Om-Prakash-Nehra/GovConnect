@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="page-header">
+        <h1>Your Profile</h1>
+        <p class="page-subtitle">Manage your account information and preferences</p>
+    </div>
+
+    <div class="profile-content">
+        <div class="profile-card">
+            <form method="post" enctype="multipart/form-data" class="profile-form">
+                {% csrf_token %}
+                
+                <div class="profile-section">
+                    <h3>Account Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Username</label>
+                            <div class="form-static">{{ user.username }}</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <div class="form-static">{{ user.email }}</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <div class="form-static">
+                                <span class="role-badge {% if user.is_government %}role-government{% else %}role-entrepreneur{% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Profile Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="organization" class="form-label">Organization</label>
+                            <input type="text" name="organization" id="organization" class="form-input" 
+                                   value="{{ user.organization|default:'' }}" placeholder="Enter your organization name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="position" class="form-label">Position</label>
+                            <input type="text" name="position" id="position" class="form-input" 
+                                   value="{{ user.position|default:'' }}" placeholder="Enter your position">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>Profile Photo</h3>
+                    
+                    <div class="photo-section">
+                        {% if user.profile_photo %}
+                            <div class="current-photo">
+                                <img src="{{ user.profile_photo.url }}" alt="Current profile photo" class="profile-image">
+                                <p class="photo-caption">Current Photo</p>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="photo-upload">
+                            <div class="form-group">
+                                <label for="profile_photo" class="form-label">Upload New Photo</label>
+                                <input type="file" name="profile_photo" id="profile_photo" class="form-input-file" 
+                                       accept="image/*">
+                                <small class="form-help">Recommended: Square image, max 2MB</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-page {
+        width: 100%;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        color: #1e3a8a;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: #6b7280;
+        font-size: 1.1rem;
+    }
+
+    .profile-content {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .profile-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid #f1f5f9;
+        flex: 1;
+    }
+
+    .profile-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .profile-section:last-child {
+        border-bottom: none;
+    }
+
+    .profile-section h3 {
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #1e3a8a;
+    }
+
+    .form-static {
+        padding: 0.75rem;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        color: #6b7280;
+    }
+
+    .role-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .role-government {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .role-entrepreneur {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .photo-section {
+        display: flex;
+        gap: 3rem;
+        align-items: flex-start;
+    }
+
+    .current-photo {
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #e5e7eb;
+    }
+
+    .photo-caption {
+        margin-top: 0.5rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+
+    .photo-upload {
+        flex: 1;
+    }
+
+    .form-input-file {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px dashed #e5e7eb;
+        border-radius: 5px;
+        background: #f9fafb;
+        transition: border-color 0.3s;
+    }
+
+    .form-input-file:focus {
+        outline: none;
+        border-color: #1e3a8a;
+        border-style: solid;
+    }
+
+    .form-help {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: #1e3a8a;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        min-width: 120px;
+    }
+
+    .btn:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: #6b7280;
+    }
+
+    .btn-secondary:hover {
+        background: #4b5563;
+    }
+
+    @media (max-width: 768px) {
+        .profile-content {
+            flex-direction: column;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .photo-section {
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .current-photo {
+            align-self: center;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

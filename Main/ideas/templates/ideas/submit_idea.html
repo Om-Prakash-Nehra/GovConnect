@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-header">
+        <div class="header-icon">💡</div>
+        <h1>Submit New Idea</h1>
+        <p class="form-subtitle">Share your innovative proposal with government departments</p>
+    </div>
+
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data" class="idea-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3><span class="section-icon">📝</span>Basic Information</h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">
+                        Idea Title <span class="required">*</span>
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="field-errors">
+                            {% for error in form.title.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+                        </div>
+                    {% endif %}
+                    <small class="form-help">Clear and concise title for your idea</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">
+                        Detailed Description <span class="required">*</span>
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="field-errors">
+                            {% for error in form.description.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="description-meta">
+                        <small class="char-count">0 characters</small>
+                        <small class="form-help">Include objectives, implementation steps, and potential impact</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><span class="section-icon">📎</span>Supporting Documents <span class="optional-badge">Optional</span></h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.document.id_for_label }}" class="form-label">Attach Document</label>
+                    <div class="file-upload-area">
+                        {{ form.document }}
+                        <div class="upload-placeholder">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-text">
+                                <strong>Click to upload</strong>
+                                <span>or drag and drop</span>
+                            </div>
+                            <small>PDF, DOC, DOCX, TXT (Max 5MB)</small>
+                        </div>
+                    </div>
+                    {% if form.document.errors %}
+                        <div class="field-errors">
+                            {% for error in form.document.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large">
+                    <span class="btn-icon">🚀</span>Submit Idea
+                </button>
+                <a href="{% url 'my_ideas' %}" class="btn-link">
+                    <span class="btn-icon">←</span>Back to My Ideas
+                </a>
+            </div>
+        </form>
+
+        <div class="form-sidebar">
+            <div class="guidelines-card">
+                <h4><span class="card-icon">📋</span>Submission Guidelines</h4>
+                <div class="guidelines-list">
+                    <div class="guideline-item">
+                        <span class="guideline-icon">🎯</span>
+                        <div><strong>Alignment</strong><p>Align with government priorities and public benefit</p></div>
+                    </div>
+                    <div class="guideline-item">
+                        <span class="guideline-icon">📊</span>
+                        <div><strong>Implementation</strong><p>Provide clear steps and expected outcomes</p></div>
+                    </div>
+                    <div class="guideline-item">
+                        <span class="guideline-icon">🔍</span>
+                        <div><strong>Evidence</strong><p>Include relevant research or data</p></div>
+                    </div>
+                    <div class="guideline-item">
+                        <span class="guideline-icon">⏱️</span>
+                        <div><strong>Timeline</strong><p>Review takes 2-3 weeks</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-page { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    .form-header { text-align: center; margin-bottom: 3rem; padding: 2rem 0; }
+    .header-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.9; }
+    .form-header h1 { color: #1e3a8a; margin-bottom: 0.5rem; font-size: 2.5rem; font-weight: 700; }
+    .form-subtitle { color: #6b7280; font-size: 1.2rem; max-width: 600px; margin: 0 auto; }
+
+    .form-container { display: grid; grid-template-columns: 1fr 400px; gap: 2rem; align-items: start; }
+    .idea-form { background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    
+    .form-section { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid #f1f5f9; }
+    .form-section:last-of-type { border-bottom: none; margin-bottom: 0; }
+    .form-section h3 { color: #1e293b; margin-bottom: 2rem; font-size: 1.3rem; font-weight: 600; display: flex; align-items: center; gap: 1rem; }
+    
+    .section-icon, .card-icon { font-size: 1.5rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 10px; }
+    .optional-badge { background: #f1f5f9; color: #64748b; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+
+    .form-group { margin-bottom: 2rem; }
+    .form-label { display: block; margin-bottom: 0.75rem; font-weight: 600; color: #374151; }
+    .required { color: #ef4444; }
+    
+    .form input[type="text"], .form textarea, .form input[type="file"] { 
+        width: 100%; padding: 1rem; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem; 
+        transition: all 0.3s ease; background: white; font-family: inherit;
+    }
+    .form input[type="text"]:focus, .form textarea:focus { 
+        outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); 
+    }
+    .form textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
+
+    .description-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
+    .char-count { color: #9ca3af; font-size: 0.875rem; }
+    .form-help { color: #6b7280; font-size: 0.875rem; }
+
+    .file-upload-area { position: relative; border: 2px dashed #e5e7eb; border-radius: 10px; padding: 2rem; text-align: center; transition: all 0.3s; background: #fafafa; }
+    .file-upload-area:hover { border-color: #1e3a8a; background: #f8fafc; }
+    .file-upload-area.has-file { border-color: #10b981; background: #f0fdf4; }
+    .form input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .upload-placeholder { pointer-events: none; }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.7; }
+    .upload-text strong { display: block; color: #374151; margin-bottom: 0.25rem; }
+    .upload-text span { color: #6b7280; font-size: 0.9rem; }
+
+    .field-errors { margin-top: 0.5rem; }
+    .error-text { color: #ef4444; font-size: 0.875rem; padding: 0.5rem; background: #fef2f2; border-radius: 6px; border-left: 3px solid #ef4444; }
+
+    .form-actions { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #f1f5f9; text-align: center; }
+    .btn { padding: 1rem 2rem; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none; 
+           transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.75rem; font-family: inherit; }
+    .btn-large { padding: 1.25rem 2.5rem; font-size: 1.1rem; }
+    .btn-primary { background: #1e3a8a; color: white; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(30, 58, 138, 0.4); background: #2563eb; }
+    .btn-link { color: #6b7280; text-decoration: none; font-weight: 500; transition: color 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+    .btn-link:hover { color: #374151; }
+
+    .form-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+    .guidelines-card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .guidelines-card h4 { color: #1e293b; margin-bottom: 1.5rem; font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 1rem; }
+    
+    .guidelines-list { display: flex; flex-direction: column; gap: 1.25rem; }
+    .guideline-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .guideline-icon { font-size: 1rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 8px; margin-top: 0.25rem; }
+    .guideline-content strong { display: block; color: #374151; margin-bottom: 0.25rem; font-size: 0.9rem; }
+    .guideline-content p { color: #6b7280; font-size: 0.85rem; line-height: 1.5; margin: 0; }
+
+    @media (max-width: 1024px) { .form-container { grid-template-columns: 1fr; } .form-sidebar { order: -1; } }
+    @media (max-width: 768px) { 
+        .form-header { margin-bottom: 2rem; padding: 1rem 0; } 
+        .header-icon { font-size: 3rem; }
+        .form-header h1 { font-size: 2rem; }
+        .idea-form { padding: 1.5rem; }
+        .form-section { margin-bottom: 2rem; padding-bottom: 1.5rem; }
+        .file-upload-area { padding: 1.5rem; }
+        .guidelines-card { padding: 1.5rem; }
+        .guideline-item { flex-direction: column; gap: 0.75rem; }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const descriptionField = document.querySelector('textarea[name="description"]');
+        const charCount = document.querySelector('.char-count');
+        const fileInput = document.querySelector('input[type="file"]');
+        const uploadArea = document.querySelector('.file-upload-area');
+        const uploadText = uploadArea?.querySelector('strong');
+        
+        if (descriptionField && charCount) {
+            charCount.textContent = descriptionField.value.length + ' characters';
+            descriptionField.addEventListener('input', function() {
+                charCount.textContent = this.value.length + ' characters';
+            });
+        }
+
+        if (fileInput && uploadArea) {
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    uploadArea.classList.add('has-file');
+                    uploadText.textContent = this.files[0].name;
+                } else {
+                    uploadArea.classList.remove('has-file');
+                    uploadText.textContent = 'Click to upload';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
